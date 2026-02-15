@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 Exos — Équations du 1er degré</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0f172a; --card:#1e293b; --card2:#253349; --border:#334155;
+  --blue:#60a5fa; --blue-d:#2563eb; --gold:#fbbf24; --gold-d:#d97706;
+  --green:#34d399; --green-d:#059669; --red:#f87171; --red-d:#dc2626;
+  --purple:#a78bfa; --text:#f1f5f9; --muted:#94a3b8;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+
+/* HEADER */
+header{text-align:center;padding:2rem 1.5rem 1.2rem;background:linear-gradient(135deg,#1e3a5f,#0f172a 60%,#1a1a3e);border-bottom:3px solid var(--blue-d);position:relative;overflow:hidden}
+header::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 50%,rgba(37,99,235,.12),transparent 50%);pointer-events:none}
+.badge{display:inline-block;background:var(--blue-d);color:#fff;padding:.2rem .8rem;border-radius:50px;font-size:.72rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:.5rem;font-family:'Space Mono',monospace}
+header h1{font-size:clamp(1.4rem,4vw,2rem);font-weight:800;background:linear-gradient(135deg,#fff,var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+header p{color:var(--muted);font-size:.9rem;margin-top:.3rem}
+
+/* PROGRESS BAR */
+.progress-wrap{max-width:700px;margin:0 auto;padding:1rem 1.2rem .5rem}
+.progress-info{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-bottom:.4rem}
+.progress-bar{height:8px;background:var(--card);border-radius:50px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--blue-d),var(--purple));border-radius:50px;transition:width .5s ease;width:0%}
+.score-display{font-family:'Space Mono',monospace;color:var(--gold);font-weight:700}
+
+/* CONTAINER */
+.container{max-width:700px;margin:0 auto;padding:.5rem 1.2rem 3rem}
+
+/* EXERCISE CARD */
+.exo{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:1rem;display:none;animation:fadeIn .4s ease}
+.exo.active{display:block}
+.exo-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.exo-num{font-size:.75rem;color:var(--muted);font-family:'Space Mono',monospace;background:var(--card2);padding:.2rem .6rem;border-radius:6px}
+.exo-diff{font-size:.7rem;padding:.15rem .5rem;border-radius:50px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.diff-easy{background:rgba(52,211,153,.15);color:var(--green)}
+.diff-med{background:rgba(251,191,36,.15);color:var(--gold)}
+.diff-hard{background:rgba(248,113,113,.15);color:var(--red)}
+
+.exo-question{font-size:1.05rem;font-weight:600;margin-bottom:1rem;line-height:1.6}
+.m{font-family:'Space Mono',monospace;color:var(--gold);background:rgba(251,191,36,.08);padding:.1rem .35rem;border-radius:4px;font-size:.9em}
+
+/* QCM */
+.choices{display:flex;flex-direction:column;gap:.5rem}
+.choice{background:var(--card2);border:2px solid var(--border);border-radius:10px;padding:.8rem 1rem;cursor:pointer;font-size:.92rem;transition:all .2s;display:flex;align-items:center;gap:.6rem;font-family:'Outfit',sans-serif}
+.choice:hover:not(.locked){border-color:var(--blue);background:rgba(37,99,235,.08)}
+.choice .letter{width:26px;height:26px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;flex-shrink:0;transition:all .2s}
+.choice:hover:not(.locked) .letter{background:var(--blue-d);color:#fff}
+.choice.correct{border-color:var(--green);background:rgba(52,211,153,.1)}
+.choice.correct .letter{background:var(--green-d);color:#fff}
+.choice.wrong{border-color:var(--red);background:rgba(248,113,113,.08)}
+.choice.wrong .letter{background:var(--red-d);color:#fff}
+
+/* INPUT */
+.input-row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.input-row label{font-size:.9rem;color:var(--muted)}
+.exo-input{background:var(--card2);border:2px solid var(--border);border-radius:8px;padding:.6rem .8rem;color:var(--gold);font-family:'Space Mono',monospace;font-size:1rem;width:100px;text-align:center;outline:none;transition:border-color .2s}
+.exo-input:focus{border-color:var(--blue)}
+.exo-input.correct{border-color:var(--green);background:rgba(52,211,153,.08)}
+.exo-input.wrong{border-color:var(--red);background:rgba(248,113,113,.08)}
+.btn-check{background:var(--blue-d);color:#fff;border:none;border-radius:8px;padding:.6rem 1.2rem;font-family:'Outfit',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-check:hover{background:#1d4ed8;transform:translateY(-1px)}
+.btn-check:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* ORDERING / DRAG */
+.order-list{list-style:none;padding:0;display:flex;flex-direction:column;gap:.4rem}
+.order-item{background:var(--card2);border:2px solid var(--border);border-radius:8px;padding:.7rem 1rem;cursor:grab;font-size:.88rem;display:flex;align-items:center;gap:.6rem;transition:all .2s;user-select:none}
+.order-item:active{cursor:grabbing;border-color:var(--blue);background:rgba(37,99,235,.08)}
+.order-item .grip{color:var(--muted);font-size:1rem;flex-shrink:0}
+.order-item.correct-pos{border-color:var(--green);background:rgba(52,211,153,.06)}
+.order-item.wrong-pos{border-color:var(--red);background:rgba(248,113,113,.06)}
+
+/* FEEDBACK */
+.feedback{margin-top:.8rem;padding:.8rem 1rem;border-radius:10px;font-size:.88rem;display:none;line-height:1.6;animation:fadeIn .3s ease}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.25);color:var(--green)}
+.feedback.ko{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.25);color:var(--red)}
+
+/* NAV BUTTONS */
+.exo-nav{display:flex;justify-content:flex-end;margin-top:1rem}
+.btn-next{background:var(--blue-d);color:#fff;border:none;border-radius:8px;padding:.6rem 1.4rem;font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;display:none}
+.btn-next:hover{background:#1d4ed8;transform:translateY(-1px)}
+
+/* RESULTS SCREEN */
+#results{display:none;text-align:center;padding:2rem 1rem;animation:fadeIn .5s ease}
+.results-score{font-size:3rem;font-weight:900;font-family:'Space Mono',monospace;margin:.8rem 0}
+.results-score.gold{color:var(--gold)}
+.results-score.green{color:var(--green)}
+.results-score.blue{color:var(--blue)}
+.results-msg{font-size:1.1rem;margin-bottom:.5rem;font-weight:600}
+.results-sub{color:var(--muted);font-size:.9rem;margin-bottom:1.5rem}
+.results-stars{font-size:2rem;margin:.5rem 0 1rem;letter-spacing:.3rem}
+.btn-restart{background:var(--gold-d);color:#fff;border:none;border-radius:10px;padding:.7rem 2rem;font-family:'Outfit',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-restart:hover{background:var(--gold);color:var(--bg);transform:translateY(-2px)}
+
+/* REVIEW */
+.review{margin-top:2rem;text-align:left}
+.review h3{color:var(--blue);font-size:1rem;margin-bottom:.8rem;text-align:center}
+.review-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:.6rem;font-size:.88rem}
+.review-item.was-correct{border-left:3px solid var(--green)}
+.review-item.was-wrong{border-left:3px solid var(--red)}
+.review-q{font-weight:600;margin-bottom:.3rem}
+.review-a{color:var(--muted)}
+.review-a span{font-family:'Space Mono',monospace;color:var(--green);font-weight:600}
+
+footer{text-align:center;padding:1.5rem;color:var(--muted);font-size:.72rem;border-top:1px solid var(--border)}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+.shake{animation:shake .4s ease}
+
+@media(max-width:600px){
+  header{padding:1.5rem 1rem 1rem}
+  .container{padding:.5rem .8rem 2rem}
+  .exo{padding:1.2rem}
+  .input-row{flex-direction:column;align-items:stretch}
+  .exo-input{width:100%}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">🔵 Maths 3ᵉ · Leçon 8</div>
+  <h1>🎮 Exercices — Équations du 1er degré</h1>
+  <p>10 exercices · Difficulté progressive · Correction automatique</p>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-info">
+    <span id="progress-text">Question 1 / 10</span>
+    <span class="score-display">Score : <span id="score">0</span> / <span id="total">10</span></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+</div>
+
+<div class="container" id="exo-container"></div>
+
+<div class="container" id="results">
+  <div class="results-stars" id="results-stars"></div>
+  <div class="results-msg" id="results-msg"></div>
+  <div class="results-score" id="results-score"></div>
+  <div class="results-sub" id="results-sub"></div>
+  <button class="btn-restart" onclick="restart()">🔄 Recommencer</button>
+  <div class="review" id="review"></div>
+</div>
+
+<footer>📐 Study Buddy · Maths 3ᵉ — Exercices : Équations du 1er degré · Tu vas tout déchirer ! 💪</footer>
+
+<script>
+const exercises = [
+  // ===== FACILE =====
+  {
+    type:'qcm',
+    diff:'easy',
+    question:'Une équation, c\'est…',
+    choices:[
+      'Une opération à calculer',
+      'Une égalité avec une inconnue',
+      'Une inégalité avec un x',
+      'Une formule de géométrie'
+    ],
+    correct:1,
+    feedback_ok:'Exactement ! Une équation = une égalité (signe =) avec une inconnue. 🎯',
+    feedback_ko:'Non ! Une équation c\'est une <strong>égalité</strong> (avec un =) qui contient une <strong>inconnue</strong>.'
+  },
+  {
+    type:'qcm',
+    diff:'easy',
+    question:'Parmi ces expressions, laquelle est une équation du 1er degré ?',
+    choices:[
+      '<span class="m">x² + 3 = 7</span>',
+      '<span class="m">5x − 2 = 13</span>',
+      '<span class="m">3 + 4 = 7</span>',
+      '<span class="m">2x³ = 8</span>'
+    ],
+    correct:1,
+    feedback_ok:'Bravo ! <span class="m">5x − 2 = 13</span> a bien un x à la puissance 1 et un signe =. 💪',
+    feedback_ko:'C\'est <span class="m">5x − 2 = 13</span> ! Il faut un x (puissance 1) et un signe =. x² c\'est le 2ᵉ degré, et 3+4=7 n\'a pas d\'inconnue.'
+  },
+  {
+    type:'qcm',
+    diff:'easy',
+    question:'Résoudre une équation, ça veut dire…',
+    choices:[
+      'Simplifier l\'expression',
+      'Trouver la valeur de x qui rend l\'égalité vraie',
+      'Calculer les deux côtés séparément',
+      'Supprimer l\'inconnue'
+    ],
+    correct:1,
+    feedback_ok:'C\'est ça ! On cherche LE nombre qui fait que les deux côtés sont égaux. ✅',
+    feedback_ko:'Résoudre = trouver la <strong>valeur de x</strong> qui rend l\'égalité <strong>vraie</strong>.'
+  },
+  // ===== MOYEN =====
+  {
+    type:'input',
+    diff:'med',
+    question:'Résous : <span class="m">x + 5 = 12</span>',
+    placeholder:'x = ?',
+    answer:7,
+    tolerance:0,
+    hint:'Enlève 5 des deux côtés.',
+    feedback_ok:'x + 5 = 12 → x = 12 − 5 = <strong>7</strong>. Facile ! 🔥',
+    feedback_ko:'On fait : x + 5 − 5 = 12 − 5, donc <strong>x = 7</strong>.'
+  },
+  {
+    type:'input',
+    diff:'med',
+    question:'Résous : <span class="m">2x = 14</span>',
+    placeholder:'x = ?',
+    answer:7,
+    tolerance:0,
+    hint:'Divise les deux côtés par 2.',
+    feedback_ok:'2x = 14 → x = 14 ÷ 2 = <strong>7</strong>. Bien joué ! ⚡',
+    feedback_ko:'On divise par 2 : x = 14 ÷ 2 = <strong>7</strong>.'
+  },
+  {
+    type:'input',
+    diff:'med',
+    question:'Résous : <span class="m">3x − 4 = 5</span>',
+    placeholder:'x = ?',
+    answer:3,
+    tolerance:0,
+    hint:'D\'abord +4 des deux côtés, puis ÷3.',
+    feedback_ok:'3x − 4 = 5 → 3x = 9 → x = <strong>3</strong>. Le combo parfait ! 💥',
+    feedback_ko:'Étapes : 3x − 4 + 4 = 5 + 4 → 3x = 9 → x = 9 ÷ 3 = <strong>3</strong>.'
+  },
+  {
+    type:'qcm',
+    diff:'med',
+    question:'Si <span class="m">5x + 3 = 18</span>, quelle est la première étape ?',
+    choices:[
+      'Diviser par 5',
+      'Soustraire 3 des deux côtés',
+      'Soustraire 18 des deux côtés',
+      'Multiplier par 5'
+    ],
+    correct:1,
+    feedback_ok:'On commence toujours par isoler le terme en x → on enlève le +3 en faisant −3. 🎯',
+    feedback_ko:'Première étape : enlever la constante (+3) en soustrayant 3 des deux côtés → 5x = 15.'
+  },
+  // ===== DIFFICILE =====
+  {
+    type:'input',
+    diff:'hard',
+    question:'Résous : <span class="m">5x + 3 = 18</span>',
+    placeholder:'x = ?',
+    answer:3,
+    tolerance:0,
+    hint:'−3 des deux côtés, puis ÷5.',
+    feedback_ok:'5x + 3 = 18 → 5x = 15 → x = <strong>3</strong>. Tu gères ! 🏆',
+    feedback_ko:'5x + 3 − 3 = 18 − 3 → 5x = 15 → x = 15 ÷ 5 = <strong>3</strong>.'
+  },
+  {
+    type:'input',
+    diff:'hard',
+    question:'Résous : <span class="m">4x − 7 = 2x + 5</span>',
+    placeholder:'x = ?',
+    answer:6,
+    tolerance:0,
+    hint:'D\'abord, regroupe les x d\'un côté (−2x), puis les constantes de l\'autre (+7).',
+    feedback_ok:'4x − 2x = 5 + 7 → 2x = 12 → x = <strong>6</strong>. GG ! 🐉💥',
+    feedback_ko:'On regroupe : 4x − 2x − 7 = 5 → 2x = 5 + 7 = 12 → x = <strong>6</strong>.'
+  },
+  {
+    type:'order',
+    diff:'hard',
+    question:'Remets les étapes dans l\'ordre pour résoudre <span class="m">3x − 4 = 7</span> :',
+    items:[
+      {text:'On obtient x = 11/3',id:'d'},
+      {text:'On divise par 3 : x = 11 ÷ 3',id:'c'},
+      {text:'Équation de départ : 3x − 4 = 7',id:'a'},
+      {text:'On ajoute 4 : 3x = 11',id:'b'},
+    ],
+    correctOrder:['a','b','c','d'],
+    feedback_ok:'Parfait ! Le combo dans l\'ordre : départ → isoler → diviser → résultat. 🎮✅',
+    feedback_ko:'L\'ordre est : Départ → +4 des deux côtés → ÷3 → résultat.'
+  }
+];
+
+let current = 0;
+let score = 0;
+let answers = [];
+
+function init() {
+  const container = document.getElementById('exo-container');
+  container.innerHTML = '';
+  exercises.forEach((ex, i) => {
+    const div = document.createElement('div');
+    div.className = 'exo' + (i === 0 ? ' active' : '');
+    div.id = 'exo-' + i;
+    div.innerHTML = buildExercise(ex, i);
+    container.appendChild(div);
+  });
+  updateProgress();
+  // Initialize drag for order exercises
+  document.querySelectorAll('.order-list').forEach(initDrag);
+}
+
+function buildExercise(ex, idx) {
+  const diffLabel = {easy:'Facile',med:'Moyen',hard:'Difficile'}[ex.diff];
+  const diffClass = {easy:'diff-easy',med:'diff-med',hard:'diff-hard'}[ex.diff];
+
+  let html = `
+    <div class="exo-header">
+      <span class="exo-num">Q${idx+1}/10</span>
+      <span class="exo-diff ${diffClass}">${diffLabel}</span>
+    </div>
+    <div class="exo-question">${ex.question}</div>`;
+
+  if (ex.type === 'qcm') {
+    html += `<div class="choices">`;
+    const letters = ['A','B','C','D'];
+    ex.choices.forEach((c, ci) => {
+      html += `<div class="choice" data-idx="${ci}" onclick="checkQCM(${idx},${ci},this)">
+        <span class="letter">${letters[ci]}</span><span>${c}</span></div>`;
+    });
+    html += `</div>`;
+  }
+
+  if (ex.type === 'input') {
+    html += `
+      <div class="input-row">
+        <label>Ta réponse :</label>
+        <input type="text" class="exo-input" id="input-${idx}" placeholder="${ex.placeholder}" 
+          onkeydown="if(event.key==='Enter')checkInput(${idx})">
+        <button class="btn-check" id="btn-${idx}" onclick="checkInput(${idx})">Valider</button>
+      </div>`;
+    if (ex.hint) {
+      html += `<div style="margin-top:.5rem;font-size:.8rem;color:var(--muted)">💡 Indice : ${ex.hint}</div>`;
+    }
+  }
+
+  if (ex.type === 'order') {
+    const shuffled = [...ex.items].sort(() => Math.random() - 0.5);
+    html += `<ul class="order-list" id="order-${idx}">`;
+    shuffled.forEach(item => {
+      html += `<li class="order-item" data-id="${item.id}" draggable="true">
+        <span class="grip">⠿</span><span>${item.text}</span></li>`;
+    });
+    html += `</ul>
+      <button class="btn-check" id="btn-order-${idx}" onclick="checkOrder(${idx})" style="margin-top:.8rem">Valider l'ordre</button>`;
+  }
+
+  html += `<div class="feedback" id="fb-${idx}"></div>
+    <div class="exo-nav"><button class="btn-next" id="next-${idx}" onclick="nextExo()">${idx < exercises.length-1 ? 'Suivant →' : 'Voir les résultats 🏆'}</button></div>`;
+
+  return html;
+}
+
+// QCM
+function checkQCM(exIdx, choiceIdx, el) {
+  const exo = exercises[exIdx];
+  const choices = el.parentElement.querySelectorAll('.choice');
+  if (choices[0].classList.contains('locked')) return;
+
+  choices.forEach(c => c.classList.add('locked'));
+  const isCorrect = choiceIdx === exo.correct;
+
+  if (isCorrect) {
+    el.classList.add('correct');
+    score++;
+  } else {
+    el.classList.add('wrong');
+    choices[exo.correct].classList.add('correct');
+  }
+
+  answers.push({idx:exIdx, correct:isCorrect, given:exo.choices[choiceIdx]});
+  showFeedback(exIdx, isCorrect);
+  updateProgress();
+}
+
+// INPUT
+function checkInput(exIdx) {
+  const exo = exercises[exIdx];
+  const input = document.getElementById('input-' + exIdx);
+  const btn = document.getElementById('btn-' + exIdx);
+  if (btn.disabled) return;
+
+  let val = input.value.trim().replace(',', '.').replace(/\s/g, '');
+  
+  // Handle fractions like 11/3
+  let numVal;
+  if (val.includes('/')) {
+    const parts = val.split('/');
+    numVal = parseFloat(parts[0]) / parseFloat(parts[1]);
+  } else {
+    numVal = parseFloat(val);
+  }
+
+  if (isNaN(numVal)) {
+    input.classList.add('shake');
+    setTimeout(() => input.classList.remove('shake'), 400);
+    return;
+  }
+
+  btn.disabled = true;
+  input.readOnly = true;
+
+  const isCorrect = Math.abs(numVal - exo.answer) <= exo.tolerance + 0.01;
+
+  if (isCorrect) {
+    input.classList.add('correct');
+    score++;
+  } else {
+    input.classList.add('wrong');
+  }
+
+  answers.push({idx:exIdx, correct:isCorrect, given:val});
+  showFeedback(exIdx, isCorrect);
+  updateProgress();
+}
+
+// ORDER (drag & drop)
+function initDrag(list) {
+  let dragItem = null;
+
+  list.querySelectorAll('.order-item').forEach(item => {
+    item.addEventListener('dragstart', () => { dragItem = item; item.style.opacity = '.4'; });
+    item.addEventListener('dragend', () => { dragItem = null; item.style.opacity = '1'; });
+    item.addEventListener('dragover', e => { e.preventDefault(); });
+    item.addEventListener('drop', e => {
+      e.preventDefault();
+      if (dragItem && dragItem !== item) {
+        const items = [...list.children];
+        const fromIdx = items.indexOf(dragItem);
+        const toIdx = items.indexOf(item);
+        if (fromIdx < toIdx) item.after(dragItem);
+        else item.before(dragItem);
+      }
+    });
+
+    // Touch support
+    let touchStartY = 0;
+    item.addEventListener('touchstart', e => {
+      dragItem = item;
+      touchStartY = e.touches[0].clientY;
+      item.style.opacity = '.6';
+    }, {passive:true});
+
+    item.addEventListener('touchmove', e => {
+      e.preventDefault();
+      const touch = e.touches[0];
+      const elBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+      if (elBelow && elBelow.closest('.order-item') && elBelow.closest('.order-item') !== dragItem) {
+        const target = elBelow.closest('.order-item');
+        const items = [...list.children];
+        const fromIdx = items.indexOf(dragItem);
+        const toIdx = items.indexOf(target);
+        if (fromIdx < toIdx) target.after(dragItem);
+        else target.before(dragItem);
+      }
+    }, {passive:false});
+
+    item.addEventListener('touchend', () => {
+      if (dragItem) dragItem.style.opacity = '1';
+      dragItem = null;
+    });
+  });
+}
+
+function checkOrder(exIdx) {
+  const exo = exercises[exIdx];
+  const list = document.getElementById('order-' + exIdx);
+  const btn = document.getElementById('btn-order-' + exIdx);
+  if (btn.disabled) return;
+  btn.disabled = true;
+
+  const items = [...list.children];
+  const userOrder = items.map(i => i.dataset.id);
+  const isCorrect = JSON.stringify(userOrder) === JSON.stringify(exo.correctOrder);
+
+  items.forEach((item, i) => {
+    if (item.dataset.id === exo.correctOrder[i]) {
+      item.classList.add('correct-pos');
+    } else {
+      item.classList.add('wrong-pos');
+    }
+    item.draggable = false;
+    item.style.cursor = 'default';
+  });
+
+  if (isCorrect) score++;
+  answers.push({idx:exIdx, correct:isCorrect, given:userOrder.join(',')});
+  showFeedback(exIdx, isCorrect);
+  updateProgress();
+}
+
+function showFeedback(exIdx, isCorrect) {
+  const fb = document.getElementById('fb-' + exIdx);
+  const exo = exercises[exIdx];
+  fb.className = 'feedback show ' + (isCorrect ? 'ok' : 'ko');
+  fb.innerHTML = (isCorrect ? '✅ ' : '❌ ') + (isCorrect ? exo.feedback_ok : exo.feedback_ko);
+
+  const nextBtn = document.getElementById('next-' + exIdx);
+  nextBtn.style.display = 'inline-block';
+}
+
+function nextExo() {
+  document.getElementById('exo-' + current).classList.remove('active');
+  current++;
+  if (current < exercises.length) {
+    document.getElementById('exo-' + current).classList.add('active');
+    updateProgress();
+    document.getElementById('exo-' + current).scrollIntoView({behavior:'smooth', block:'start'});
+  } else {
+    showResults();
+  }
+}
+
+function updateProgress() {
+  const answered = answers.length;
+  document.getElementById('progress-text').textContent = `Question ${Math.min(current+1, exercises.length)} / ${exercises.length}`;
+  document.getElementById('score').textContent = score;
+  document.getElementById('progress-fill').style.width = (answered / exercises.length * 100) + '%';
+}
+
+function showResults() {
+  document.getElementById('exo-container').style.display = 'none';
+  document.querySelector('.progress-wrap').style.display = 'none';
+  const res = document.getElementById('results');
+  res.style.display = 'block';
+
+  const pct = Math.round(score / exercises.length * 100);
+  const scoreEl = document.getElementById('results-score');
+  scoreEl.textContent = score + ' / ' + exercises.length;
+
+  let stars, msg, sub, cls;
+  if (pct >= 90) {
+    stars = '⭐⭐⭐'; msg = '🐉 LÉGENDAIRE !'; sub = 'Vegeta serait fier de toi. Tu maîtrises les équations du 1er degré !'; cls = 'gold';
+  } else if (pct >= 70) {
+    stars = '⭐⭐'; msg = '🕸️ SUPER !'; sub = 'Spider-Man approuve ! Encore un peu d\'entraînement et c\'est parfait.'; cls = 'green';
+  } else if (pct >= 50) {
+    stars = '⭐'; msg = '🏀 PAS MAL !'; sub = 'Comme dit Curry : « chaque tir raté te rapproche du prochain panier ». Continue !'; cls = 'blue';
+  } else {
+    stars = ''; msg = '💪 C\'EST UN DÉBUT !'; sub = 'Même LeBron a dû s\'entraîner des milliers d\'heures. Refais les exercices, tu vas progresser !'; cls = 'blue';
+  }
+
+  document.getElementById('results-stars').textContent = stars;
+  document.getElementById('results-msg').textContent = msg;
+  document.getElementById('results-sub').textContent = sub;
+  scoreEl.className = 'results-score ' + cls;
+
+  // Review
+  let reviewHTML = '<h3>📋 Récapitulatif</h3>';
+  answers.forEach((a, i) => {
+    const ex = exercises[a.idx];
+    reviewHTML += `<div class="review-item ${a.correct ? 'was-correct' : 'was-wrong'}">
+      <div class="review-q">${a.correct ? '✅' : '❌'} Q${i+1} : ${ex.question.replace(/<[^>]*>/g, '')}</div>
+      <div class="review-a">${a.correct ? 'Bonne réponse !' : ex.type === 'qcm' ? ex.feedback_ko : ex.feedback_ko}</div>
+    </div>`;
+  });
+  document.getElementById('review').innerHTML = reviewHTML;
+
+  res.scrollIntoView({behavior:'smooth'});
+}
+
+function restart() {
+  current = 0; score = 0; answers = [];
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('exo-container').style.display = 'block';
+  document.querySelector('.progress-wrap').style.display = 'block';
+  init();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// Start
+init();
+</script>
+
+</body>
+</html>
